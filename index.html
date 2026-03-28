@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IPL Cricket League 2026</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="app-header">
+        <div class="header-content">
+            <div>
+                <h1>🏏 IPL Cricket League 2026</h1>
+                <p class="subtitle">Low Cost IPL</p>
+            </div>
+            <div class="header-actions" style="display: flex; gap: 1rem; align-items: center;">
+                <button id="adminLoginBtn" class="btn btn-login" onclick="openLoginModal()">50 Balls Only</button>
+                <button id="adminLogoutBtn" class="btn btn-logout" onclick="logoutAdmin()" style="display: none;">Logout</button>
+                <button id="darkModeToggle" class="dark-mode-btn" onclick="toggleDarkMode()" title="Toggle dark mode">🌙</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="app-container">
+        <!-- Dashboard Section -->
+        <section id="dashboard" class="section active">
+            <div class="section-header">
+                <h2>Dashboard</h2>
+            </div>
+            <div class="dashboard-content">
+                <div class="match-counter">
+                    <div class="counter-display">
+                        <p class="counter-label">Matches Completed</p>
+                        <p class="counter-value"><span id="matchesPlayed">0</span> / 90</p>
+                    </div>
+                </div>
+
+                <nav class="navigation">
+                    <button class="nav-btn active" onclick="showSection('dashboard')">Dashboard</button>
+                    <button class="nav-btn admin-only" onclick="showSection('match-entry')" style="display: none;">Match Entry</button>
+                    <button class="nav-btn" onclick="showSection('points-table')">Points Table</button>
+                    <button class="nav-btn" onclick="showSection('orange-cap')">Orange Cap</button>
+                    <button class="nav-btn" onclick="showSection('stats')">Stats</button>
+                    <button class="nav-btn" onclick="showSection('playoffs')">Playoffs</button>
+                </nav>
+
+                <div class="match-summary-container">
+                    <h3>Match Summary</h3>
+                    <table class="match-summary-table">
+                        <thead>
+                            <tr>
+                                <th>Match #</th>
+                                <th>Team A</th>
+                                <th>Runs</th>
+                                <th>Team B</th>
+                                <th>Runs</th>
+                                <th>Result</th>
+                            </tr>
+                        </thead>
+                        <tbody id="matchSummaryBody">
+                            <tr><td colspan="6" style="text-align: center;">No matches completed yet</td></tr>
+                        </tbody>
+                    </table>
+                    <div id="matchSummaryPagination" class="pagination"></div>
+                </div>
+
+                <div class="dashboard-actions">
+                    <button class="btn btn-reset admin-only" onclick="resetLeagueConfirm()" style="display: none;">Reset League</button>
+                    <button class="btn btn-save admin-only" onclick="simulateMatches()" style="display: none; margin-left: 1rem; background: linear-gradient(135deg, #8b5cf6, #a855f7);">Simulate Matches</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Match Entry Section -->
+        <section id="match-entry" class="section">
+            <div class="section-header">
+                <div class="header-with-back">
+                    <h2>Match Entry</h2>
+                    <button class="btn btn-back-small" onclick="showSection('dashboard')">← Back</button>
+                </div>
+            </div>
+            <div class="match-entry-content">
+                <div class="match-selector-container">
+                    <label for="matchSelector">Select Match:</label>
+                    <select id="matchSelector" onchange="loadMatch(parseInt(this.value))">
+                        <option value="">-- Select a match --</option>
+                    </select>
+                </div>
+
+                <div id="matchDisplayArea" style="display: none;">
+                    <div class="match-header">
+                        <div class="team-display">
+                            <div class="team-name" id="teamAName">Team A</div>
+                            <div class="vs">vs</div>
+                            <div class="team-name" id="teamBName">Team B</div>
+                        </div>
+                    </div>
+
+                    <div class="match-entry-form">
+                        <div class="team-section">
+                            <h3 id="teamATitle">Team A Batters</h3>
+                            <table class="batter-input-table">
+                                <thead>
+                                    <tr>
+                                        <th>Batsman</th>
+                                        <th>Runs</th>
+                                        <th>Balls</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="teamABatters"></tbody>
+                            </table>
+                        </div>
+
+                        <div class="team-section">
+                            <h3 id="teamBTitle">Team B Batters</h3>
+                            <table class="batter-input-table">
+                                <thead>
+                                    <tr>
+                                        <th>Batsman</th>
+                                        <th>Runs</th>
+                                        <th>Balls</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="teamBBatters"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="match-actions">
+                        <button class="btn btn-save admin-only" onclick="saveMatch()" style="display: none;">Save Match</button>
+                        <button class="btn btn-back" onclick="showSection('dashboard')">Back to Dashboard</button>
+                    </div>
+
+                    <div id="matchTotalsArea" class="match-totals">
+                        <div class="total-item">
+                            <span id="teamATotalLabel">Team A</span>
+                            <div class="stats-display">
+                                <div class="stat-box">
+                                    <span class="stat-label">Runs</span>
+                                    <span id="teamATotal" class="total-value">0</span>
+                                </div>
+                                <div class="stat-box">
+                                    <span class="stat-label">Balls</span>
+                                    <span id="teamABalls" class="total-value">0</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="total-item">
+                            <span id="teamBTotalLabel">Team B</span>
+                            <div class="stats-display">
+                                <div class="stat-box">
+                                    <span class="stat-label">Runs</span>
+                                    <span id="teamBTotal" class="total-value">0</span>
+                                </div>
+                                <div class="stat-box">
+                                    <span class="stat-label">Balls</span>
+                                    <span id="teamBBalls" class="total-value">0</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Points Table Section -->
+        <section id="points-table" class="section">
+            <div class="section-header">
+                <div class="header-with-back">
+                    <h2>Points Table</h2>
+                    <button class="btn btn-back-small" onclick="showSection('dashboard')">← Back</button>
+                </div>
+            </div>
+            <div class="points-table-content">
+                <table class="standings-table">
+                    <thead>
+                        <tr>
+                            <th onclick="sortPointsTable('name')">Team</th>
+                            <th onclick="sortPointsTable('played')">Matches Played</th>
+                            <th onclick="sortPointsTable('wins')">Wins</th>
+                            <th onclick="sortPointsTable('losses')">Losses</th>
+                            <th onclick="sortPointsTable('ties')">Ties</th>
+                            <th onclick="sortPointsTable('points')">Points</th>
+                            <th onclick="sortPointsTable('nrr')">NRR</th>
+                            <th onclick="sortPointsTable('form')">Recent Form</th>
+                        </tr>
+                    </thead>
+                    <tbody id="pointsTableBody">
+                        <tr><td colspan="4">No matches played yet</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Orange Cap Section -->
+        <section id="orange-cap" class="section">
+            <div class="section-header">
+                <div class="header-with-back">
+                    <h2>Orange Cap - Top Scorers</h2>
+                    <button class="btn btn-back-small" onclick="showSection('dashboard')">← Back</button>
+                </div>
+            </div>
+            <div class="orange-cap-content">
+                <table class="orange-cap-table">
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>Player</th>
+                            <th>Team</th>
+                            <th onclick="sortOrangeCap('runs')" style="cursor: pointer;">Runs</th>
+                            <th onclick="sortOrangeCap('balls')" style="cursor: pointer;">Balls</th>
+                            <th onclick="sortOrangeCap('innings')" style="cursor: pointer;">Innings</th>
+                            <th onclick="sortOrangeCap('avg')" style="cursor: pointer;">Avg</th>
+                            <th onclick="sortOrangeCap('sr')" style="cursor: pointer;">SR</th>
+                        </tr>
+                    </thead>
+                    <tbody id="orangeCapBody">
+                        <tr><td colspan="8">No matches played yet</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Stats Section -->
+        <section id="stats" class="section">
+            <div class="section-header">
+                <div class="header-with-back">
+                    <h2>Season Statistics</h2>
+                    <button class="btn btn-back-small" onclick="showSection('dashboard')">← Back</button>
+                </div>
+            </div>
+            <div class="stats-content">
+                <!-- Top 5 Highest Team Scores -->
+                <div class="stats-card">
+                    <h3>Top 5 Highest Team Scores (Single Match)</h3>
+                    <table class="stats-table">
+                        <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th>Team</th>
+                                <th>Opponent</th>
+                                <th>Runs</th>
+                                <th>Match #</th>
+                            </tr>
+                        </thead>
+                        <tbody id="topTeamScoresBody">
+                            <tr><td colspan="5" style="text-align: center;">No matches played yet</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Top 5 Highest Individual Batsman Scores -->
+                <div class="stats-card">
+                    <h3>Top 5 Highest Individual Batsman Scores</h3>
+                    <table class="stats-table">
+                        <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th>Player</th>
+                                <th>Team</th>
+                                <th>Opponent</th>
+                                <th>Runs</th>
+                                <th>Match #</th>
+                            </tr>
+                        </thead>
+                        <tbody id="topBatterScoresBody">
+                            <tr><td colspan="6" style="text-align: center;">No matches played yet</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Top 5 Highest Successful Chases -->
+                <div class="stats-card">
+                    <h3>Top 5 Highest Successful Chases</h3>
+                    <table class="stats-table">
+                        <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th>Chasing Team</th>
+                                <th>Target</th>
+                                <th>Achieved</th>
+                                <th>Match #</th>
+                            </tr>
+                        </thead>
+                        <tbody id="topChasesBody">
+                            <tr><td colspan="5" style="text-align: center;">No matches played yet</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Top 5 Lowest Successful Defenses -->
+                <div class="stats-card">
+                    <h3>Top 5 Lowest Scores Defended</h3>
+                    <table class="stats-table">
+                        <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th>Defending Team</th>
+                                <th>Score</th>
+                                <th>Opposition</th>
+                                <th>Match #</th>
+                            </tr>
+                        </thead>
+                        <tbody id="lowestDefensesBody">
+                            <tr><td colspan="5" style="text-align: center;">No matches played yet</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Team Statistics Breakdown -->
+                <div class="stats-card" style="grid-column: 1 / -1;">
+                    <h3>Team Statistics</h3>
+                    <table class="stats-table full-width">
+                        <thead>
+                            <tr>
+                                <th onclick="sortTeamStats('name')">Team</th>
+                                <th onclick="sortTeamStats('played')">MP</th>
+                                <th onclick="sortTeamStats('runsScored')">Runs Scored</th>
+                                <th onclick="sortTeamStats('ballsFaced')">Balls Faced</th>
+                                <th onclick="sortTeamStats('battingRR')">Batting RR</th>
+                                <th onclick="sortTeamStats('runsConceded')">Runs Given</th>
+                                <th onclick="sortTeamStats('ballsBowled')">Balls Bowled</th>
+                                <th onclick="sortTeamStats('bowlingRR')">Bowling RR</th>
+                                <th onclick="sortTeamStats('nrr')">NRR</th>
+                            </tr>
+                        </thead>
+                        <tbody id="teamStatsBody">
+                            <tr><td colspan="9" style="text-align: center;">No matches played yet</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Playoffs Section -->
+        <section id="playoffs" class="section">
+            <div class="section-header">
+                <div class="header-with-back">
+                    <h2>Playoffs</h2>
+                    <button class="btn btn-back-small" onclick="showSection('dashboard')">← Back</button>
+                </div>
+            </div>
+            <div class="playoffs-content">
+                <div id="playoffsLockedMessage" class="playoffs-locked">
+                    <p>🔒 Playoffs will be unlocked after all 90 matches are completed.</p>
+                    <p id="playoffsProgress">Progress: <span id="playoffsMatchCount">0</span> / 90 matches</p>
+                </div>
+
+                <div id="playoffsUnlocked" style="display: none;">
+                    <div class="playoff-bracket">
+                        <div class="playoff-stage">
+                            <h3>Qualifier 1</h3>
+                            <div class="playoff-match">
+                                <div class="playoff-team" id="q1Team1">Team 1</div>
+                                <span class="vs">vs</span>
+                                <div class="playoff-team" id="q1Team2">Team 2</div>
+                            </div>
+                        </div>
+
+                        <div class="playoff-stage">
+                            <h3>Qualifier 2</h3>
+                            <div class="playoff-match">
+                                <div class="playoff-team" id="q2Team1">Team 1</div>
+                                <span class="vs">vs</span>
+                                <div class="playoff-team" id="q2Team2">Team 4</div>
+                            </div>
+                        </div>
+
+                        <div class="playoff-stage">
+                            <h3>Eliminator</h3>
+                            <div class="playoff-match">
+                                <div class="playoff-team" id="elimTeam1">Team 3</div>
+                                <span class="vs">vs</span>
+                                <div class="playoff-team" id="elimTeam2">Team 4</div>
+                            </div>
+                        </div>
+
+                        <div class="playoff-stage">
+                            <h3>Final</h3>
+                            <div class="playoff-match">
+                                <div class="playoff-team" id="finalTeam1">Winner Q1</div>
+                                <span class="vs">vs</span>
+                                <div class="playoff-team" id="finalTeam2">Winner Q2/Elim</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="playoff-match-entry-links" id="playoffEntryLinks">
+                        <!-- Playoff match entry buttons will be populated here -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Playoff Match Entry Section -->
+        <section id="playoff-match-entry" class="section">
+            <div class="section-header">
+                <div class="header-with-back">
+                    <h2>Playoff Match Entry</h2>
+                    <button class="btn btn-back-small" onclick="showSection('playoffs')">← Back to Playoffs</button>
+                </div>
+            </div>
+            <div class="match-entry-content">
+                <div class="match-selector-container">
+                    <label for="playoffMatchSelector">Select Playoff Match:</label>
+                    <select id="playoffMatchSelector" onchange="loadPlayoffMatch(parseInt(this.value))">
+                        <option value="">-- Select a playoff match --</option>
+                    </select>
+                </div>
+
+                <div id="playoffMatchDisplayArea" style="display: none;">
+                    <div class="match-header">
+                        <div class="team-display">
+                            <div class="team-name" id="playoffTeamAName">Team A</div>
+                            <div class="vs">vs</div>
+                            <div class="team-name" id="playoffTeamBName">Team B</div>
+                        </div>
+                    </div>
+
+                    <div class="match-entry-form">
+                        <div class="team-section">
+                            <h3 id="playoffTeamATitle">Team A Batters</h3>
+                            <table class="batter-input-table">
+                                <thead>
+                                    <tr>
+                                        <th>Batsman</th>
+                                        <th>Runs</th>
+                                        <th>Balls</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="playoffTeamABatters"></tbody>
+                            </table>
+                        </div>
+
+                        <div class="team-section">
+                            <h3 id="playoffTeamBTitle">Team B Batters</h3>
+                            <table class="batter-input-table">
+                                <thead>
+                                    <tr>
+                                        <th>Batsman</th>
+                                        <th>Runs</th>
+                                        <th>Balls</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="playoffTeamBBatters"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="match-actions">
+                        <button class="btn btn-save admin-only" onclick="savePlayoffMatch()" style="display: none;">Save Match</button>
+                        <button class="btn btn-back" onclick="showSection('playoffs')">Back to Playoffs</button>
+                    </div>
+
+                    <div id="playoffMatchTotalsArea" class="match-totals">
+                        <div class="total-item">
+                            <span id="playoffTeamATotalLabel">Team A</span>
+                            <div class="stats-display">
+                                <div class="stat-box">
+                                    <span class="stat-label">Runs</span>
+                                    <span id="playoffTeamATotal" class="total-value">0</span>
+                                </div>
+                                <div class="stat-box">
+                                    <span class="stat-label">Balls</span>
+                                    <span id="playoffTeamABalls" class="total-value">0</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="total-item">
+                            <span id="playoffTeamBTotalLabel">Team B</span>
+                            <div class="stats-display">
+                                <div class="stat-box">
+                                    <span class="stat-label">Runs</span>
+                                    <span id="playoffTeamBTotal" class="total-value">0</span>
+                                </div>
+                                <div class="stat-box">
+                                    <span class="stat-label">Balls</span>
+                                    <span id="playoffTeamBBalls" class="total-value">0</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    <footer class="app-footer">
+        <p>&copy; 2026 IPL Cricket League. Built with ❤️ for cricket fans.</p>
+    </footer>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeLoginModal()">&times;</span>
+            <h2>Admin Login</h2>
+            <div class="login-form">
+                <input type="email" id="adminEmail" placeholder="Email Address">
+                <input type="password" id="adminPassword" placeholder="Password">
+                <button class="btn btn-save" onclick="loginAdmin()">Login</button>
+                <p id="loginError" class="error-msg"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+
+    <script src="firebase-config.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
